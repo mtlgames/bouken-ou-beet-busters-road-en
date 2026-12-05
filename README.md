@@ -20,8 +20,7 @@ helps most.
 | Name entry | None in this game |
 
 Known issues: in the field toolbox list, names longer than about 13 letters run under the status panel (the Japanese
-clips its long names the same way). The Saiga name banner shown when Beet materializes a Saiga in battle (e.g. Burning
-Lance) is still in Japanese. Others: see [Issues](../../issues).
+clips its long names the same way). Others: see [Issues](../../issues).
 
 Base ROM: `Bouken-Ou Beet - Busters Road (Japan).gba`, 16,777,216 bytes, CRC32 `1CC42EBC`, MD5
 `42f9a789ccc93fb5ccfd63f086f5094d`, SHA-1 `82e8e42fe7b5cef46079ed18ad38b2f48c26d52d`. Patched v1.1: CRC32 `7F4C9BA9`,

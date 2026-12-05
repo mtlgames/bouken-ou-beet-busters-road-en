@@ -362,6 +362,48 @@ CAPS12 = {
 }
 
 
+# G18 Saiga name banner (issue #3): a 21x2-tile 8bpp texture in raw ROM, tiles 1-42 of the BG2 affine
+# layer. The JP kana uses palette indices 209-212 in the middle; replace them with the label font.
+BANNER_SPARK = (0x75336C, 3)
+BANNERS = (
+    ("BURNING LANCE", ((0x7568AC, 1), (0x75736C, 38))),
+    ("EXCELLION BLADE", ((0x753EAC, 39),)),
+    ("VOLTIC AXE", ((0x75342C, 39),)),
+    ("CYCLONE GUNNER", ((0x7568EC, 39),)),
+    ("CROWN SHIELD", ((0x757DEC, 39),)),
+    ("SILENT GRAVE", ((0x755E2C, 39),)),
+    ("LIGHTBOLT GRASPER", ((0x7553AC, 39),)),
+    ("RED VAN SWORD", ((0x75882C, 39),)),
+    ("CRYSTAL BLOCKER", ((0x75492C, 39),)),
+)
+BANNER_STYLE = dict(fill=(212,) * 10, edge=209, shadow=None, bg=0)
+
+
+def banner(rom, font):
+    """G18: replace the kana in each 21x2-tile 8bpp Saiga name texture with the label font."""
+    patches = []
+    for text, ranges in BANNERS:
+        spark = [rom[BANNER_SPARK[0] + i * 64:BANNER_SPARK[0] + (i + 1) * 64]
+                 for i in range(BANNER_SPARK[1])]
+        body = [rom[off + i * 64:off + (i + 1) * 64] for off, n in ranges for i in range(n)]
+        tiles = spark + body
+        img = [[0] * 168 for _ in range(16)]
+        for k, data in enumerate(tiles):
+            tx, ty = (k % 21) * 8, (k // 21) * 8
+            for y in range(8):
+                for x in range(8):
+                    img[ty + y][tx + x] = data[y * 8 + x]
+        draw(img, (30, 0, 110, 16), text, font, BANNER_STYLE, x="c", top=3)
+        starts = [BANNER_SPARK[0] + i * 64 for i in range(BANNER_SPARK[1])]
+        starts += [off + i * 64 for off, n in ranges for i in range(n)]
+        for k in range(BANNER_SPARK[1], len(tiles)):
+            tx, ty = (k % 21) * 8, (k // 21) * 8
+            new = bytes(img[ty + y][tx + x] for y in range(8) for x in range(8))
+            if new != tiles[k]:
+                patches.append((starts[k], new, f"gfx Saiga banner {text}"))
+    return patches
+
+
 def splash_label(rom, at=MERIT_AT, text="MERIT"):
     tiles = tiles_get(rom, at, 16)
     img = [[tiles[(y // 8) * 8 + x // 8][(y % 8) * 8 + x % 8] for x in range(64)] for y in range(16)]
@@ -445,6 +487,7 @@ def patches(rom):
         out.append((ICONS_AT + k * 128, icon(rom, k, name), f"gfx quest icon {k} {name}"))
     out += [(at, sort_badge(rom, at, text), f"gfx {text} badge") for at, text in BADGES]
     out.append((MERIT_AT, splash_label(rom), "gfx battle result MERIT label"))
+    out += banner(rom, font)
     import logo  # G2 title logo (its own generator: TrueType lettering, per-cell palette banks)
     return out + logo.patches(rom)
 
@@ -462,6 +505,8 @@ def regions():
     out.append((ICONS_AT, ICONS_AT + len(ICONS) * 128, "gfx quest-type icons"))
     out += [(at, at + 5 * 32, f"gfx {text} badge") for at, text in BADGES]
     out.append((MERIT_AT, MERIT_AT + 16 * 32, "gfx battle result MERIT label"))
+    out.append((BANNER_SPARK[0], BANNER_SPARK[0] + BANNER_SPARK[1] * 64, "gfx Saiga banner spark"))
+    out += [(off, off + n * 64, f"gfx Saiga banner {text}") for text, ranges in BANNERS for off, n in ranges]
     import logo
     return out + logo.regions(rom)
 
