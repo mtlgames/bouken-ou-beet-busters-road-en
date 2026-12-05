@@ -27,6 +27,7 @@ TRANSLATION STATUS
 KNOWN ISSUES
 - In the field toolbox list, item names longer than about 13 letters run under the status panel (the Japanese game
   clips its long names the same way).
+- In shop lists, long item names (e.g. Granny's Elixir, Divine Power Pill) can touch the quantity column.
 - Report anything else at https://github.com/minhnhattonthat/bouken-ou-beet-busters-road-en/issues
   (a savestate helps most).
 
